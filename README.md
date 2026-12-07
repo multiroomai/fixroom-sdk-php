@@ -241,8 +241,14 @@ as its own service.
 
 ## Install
 
-Not on Packagist. Every Fixroom serves the SDK it was built with from its
-own Composer repository at `<FIXROOM_PUBLIC_URL>/sdk/composer` (the
+From Packagist:
+
+```sh
+composer require fixroom/sdk
+```
+
+Or from your own Fixroom host, which serves the SDK it was built with from
+its own Composer repository at `<FIXROOM_PUBLIC_URL>/sdk/composer` (the
 project's Logs Monitoring tab → Setup guide shows the commands with the
 address filled in):
 
@@ -257,15 +263,15 @@ streams.
 
 ### Releasing a version
 
-`version` in this package's `composer.json` is what the host's Composer
-repository serves, and `Client::SDK_VERSION` must match it (a test checks).
-Bump both whenever the SDK changes: apps pin a version's dist by its hash.
-`composer install && composer test` runs the tests.
+`version` in `composer.json` and `Client::SDK_VERSION` must match (a test
+checks). Bump both, then push a `v<version>` tag: the release workflow
+tests the package and checks the tag, and Packagist picks the tag up from
+GitHub. A version never changes once released. `composer install &&
+composer test` runs the tests.
 
 ## Wire format
 
-The SDK posts the body every Fixroom SDK posts (`proto/sdk.md` in the
-Fixroom repository):
+The SDK posts the body every Fixroom SDK posts ([PROTOCOL.md](PROTOCOL.md)):
 
 ```sh
 curl -X POST https://fixroom.example.com/api/sdk/v1/logs \

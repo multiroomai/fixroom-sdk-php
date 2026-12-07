@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag v<version> (the version in the manifest) to release it.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Actions are pinned to full commit SHAs, with the release they came from as a
+# comment; Dependabot proposes updates. Checkouts keep no credentials.
+
+jobs:
+  verify:
+    name: Verify the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.3"
+          extensions: curl, json
+          tools: composer
+      - name: The tag names the manifest's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(php -r 'echo json_decode(file_get_contents("composer.json"))->version;')"
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match version $version"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: composer install --no-interaction --no-progress
+      - run: composer test
+      # Packagist reads the tag from GitHub through its webhook; nothing is
+      # uploaded from here.
